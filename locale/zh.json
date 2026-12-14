@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "输入框增强 (Composer Plus)",
+    "description": "Enter 换行、Ctrl/Cmd+Enter 发送（对齐发送按钮语义），并提供类 Typora 的有序/无序/任务列表自动续号、重排与缩进体验。"
+  }
+}

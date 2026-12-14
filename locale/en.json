@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Composer plus",
+    "description": "Enter inserts a newline, Ctrl/Cmd+Enter sends (matching the Send button), and Markdown lists (1., -, *, - [ ]) auto-continue, renumber, and indent smoothly."
+  }
+}
