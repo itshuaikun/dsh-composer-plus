@@ -544,15 +544,8 @@
 
             // 2. Bare Enter -> List continuation or Newline (Shift+Enter stays native plain newline)
             if (e.key === 'Enter' && !e.shiftKey && !isAccelerated(e) && !e.altKey) {
-              if (menu) {
-                // If an option is highlighted, let host pick it; otherwise block bare Enter from submitting
-                const activeDesc = editable.getAttribute('aria-activedescendant');
-                if (!activeDesc) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }
-                return;
-              }
+              // When a slash/reference trigger menu is open, always let DSH's own trigger pipeline handle Enter
+              if (menu) return;
 
               // Try list continuation when composer is in plain/claimed phase without atomic chips
               if (state && (state.phase === 'plain' || state.phase === 'claimed') && act) {
