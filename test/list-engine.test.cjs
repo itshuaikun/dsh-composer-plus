@@ -69,12 +69,10 @@ test('Enter on empty ordered item allows empty item and continues list', () => {
   assert.equal(resMid.caret, '1. first\n2. \n3. '.length);
 });
 
-test('Enter continues bullet lists including empty ones', () => {
+test('Bullet lines are ignored (ordered lists only)', () => {
   const b = '- alpha';
-  assert.equal(applyPlan(b, planEnter(b, b.length, b.length)).text, '- alpha\n- ');
-
-  const emptyBullet = '- ';
-  assert.equal(applyPlan(emptyBullet, planEnter(emptyBullet, emptyBullet.length, emptyBullet.length)).text, '- \n- ');
+  assert.equal(planEnter(b, b.length, b.length), null);
+  assert.equal(planTab(b, b.length, b.length, 1), null);
 });
 
 test('Tab indents and renumbers sublist; Shift+Tab outdents and merges back', () => {
@@ -97,16 +95,13 @@ test('Backspace right after marker promotes nested or removes top-level', () => 
   assert.equal(applyPlan(top, planBackspace(top, posTop, posTop)).text, 'a\n1. b');
 });
 
-test('Toggle ordered and unordered lists on single and multiple lines', () => {
+test('Toggle ordered list on single and multiple lines', () => {
   const src = 'alpha\nbeta';
   const ordered = applyPlan(src, planToggle(src, 0, src.length, 'ordered'));
   assert.equal(ordered.text, '1. alpha\n2. beta');
 
   const toggledOff = applyPlan(ordered.text, planToggle(ordered.text, 0, ordered.text.length, 'ordered'));
   assert.equal(toggledOff.text, 'alpha\nbeta');
-
-  const bulleted = applyPlan(src, planToggle(src, 0, src.length, 'bullet'));
-  assert.equal(bulleted.text, '- alpha\n- beta');
 });
 
 test('Fenced code blocks are completely immune to list operations and renumbering', () => {

@@ -9,40 +9,23 @@
 (function () {
   const INDENT_UNIT = '  ';
   const ORDERED_RE = /^([ \t]*)(\d+)([.)])([ \t]+)(.*)$/;
-  const BULLET_RE = /^([ \t]*)([-*+])([ \t]+)(.*)$/;
   const FENCE_OPEN_RE = /^ {0,3}(`{3,}|~{3,})/;
 
   function parseLine(line) {
-    let m = ORDERED_RE.exec(line);
-    if (m) {
-      const [, indent, numStr, delim, space, content] = m;
-      const marker = numStr + delim + space;
-      return {
-        kind: 'ordered',
-        indent,
-        num: Number(numStr),
-        delim,
-        space,
-        marker,
-        prefixLen: indent.length + marker.length,
-        content,
-      };
-    }
-    m = BULLET_RE.exec(line);
-    if (m) {
-      const [, indent, bullet, space, content] = m;
-      const marker = bullet + space;
-      return {
-        kind: 'bullet',
-        indent,
-        bullet,
-        space,
-        marker,
-        prefixLen: indent.length + marker.length,
-        content,
-      };
-    }
-    return null;
+    const m = ORDERED_RE.exec(line);
+    if (!m) return null;
+    const [, indent, numStr, delim, space, content] = m;
+    const marker = numStr + delim + space;
+    return {
+      kind: 'ordered',
+      indent,
+      num: Number(numStr),
+      delim,
+      space,
+      marker,
+      prefixLen: indent.length + marker.length,
+      content,
+    };
   }
 
   function computeFenceMask(lines) {
@@ -201,10 +184,7 @@
     if (lo < prefixEnd) return null;
 
     // Continue list
-    const nextPrefix = parsed.kind === 'ordered'
-      ? `${parsed.indent}${parsed.num + 1}${parsed.delim} `
-      : `${parsed.indent}${parsed.bullet} `;
-
+    const nextPrefix = `${parsed.indent}${parsed.num + 1}${parsed.delim} `;
     const primary = { start: lo, end: hi, text: `\n${nextPrefix}` };
     return withTrailingRenumber(text, primary);
   }
@@ -628,14 +608,13 @@
               return;
             }
 
-            // 5. Ctrl/Cmd+Shift+7 (ordered) / Ctrl/Cmd+Shift+8 (bullet)
+            // 5. Ctrl/Cmd+Shift+7 -> Toggle ordered list
             if (isAccelerated(e) && e.shiftKey && !e.altKey) {
               const is7 = e.code === 'Digit7' || e.code === 'Numpad7';
-              const is8 = e.code === 'Digit8' || e.code === 'Numpad8';
-              if (is7 || is8) {
+              if (is7) {
                 const span = act.captureInsertion();
                 if (!span) return;
-                const edits = planToggle(live, span.start, span.end, is7 ? 'ordered' : 'bullet');
+                const edits = planToggle(live, span.start, span.end, 'ordered');
                 if (edits && applyEdits(edits)) {
                   e.preventDefault();
                   e.stopPropagation();
