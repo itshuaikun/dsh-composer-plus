@@ -93,6 +93,11 @@ test('Backspace right after marker promotes nested or removes top-level', () => 
   const top = '1. a\n2. b';
   const posTop = '1. '.length;
   assert.equal(applyPlan(top, planBackspace(top, posTop, posTop)).text, 'a\n1. b');
+
+  const emptySecond = '1. abc\n2. ';
+  const res = applyPlan(emptySecond, planBackspace(emptySecond, emptySecond.length, emptySecond.length));
+  assert.equal(res.text, '1. abc');
+  assert.equal(res.caret, '1. abc'.length);
 });
 
 test('Toggle ordered list on single and multiple lines', () => {

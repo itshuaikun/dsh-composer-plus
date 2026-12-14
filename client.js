@@ -212,7 +212,10 @@
     }
 
     // Top-level list -> remove marker
-    const primary = { start: lineStart, end: prefixEnd, text: '' };
+    // If the item is empty and not on the first line, also remove the preceding newline
+    // so the caret returns directly to the end of the previous line with no dangling <br>.
+    const removeStart = parsed.content === '' && lineStart > 0 ? lineStart - 1 : lineStart;
+    const primary = { start: removeStart, end: prefixEnd, text: '' };
     return withTrailingRenumber(text, primary);
   }
 
