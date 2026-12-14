@@ -46,6 +46,12 @@ test('Enter continues ordered list at end', () => {
   const res = applyPlan(src, planEnter(src, src.length, src.length));
   assert.equal(res.text, '1. hello\n2. ');
   assert.equal(res.caret, res.text.length);
+
+  // With atomic @ file/folder chip (\uFFFC)
+  const withChip = '1. /grill-me\n2. /grill-with-docs\n3. \uFFFC';
+  const resChip = applyPlan(withChip, planEnter(withChip, withChip.length, withChip.length));
+  assert.equal(resChip.text, '1. /grill-me\n2. /grill-with-docs\n3. \uFFFC\n4. ');
+  assert.equal(resChip.caret, resChip.text.length);
 });
 
 test('Enter in middle of ordered list inserts item and renumbers tail while parking caret on new item', () => {

@@ -547,18 +547,16 @@
               // When a slash/reference trigger menu is open, always let DSH's own trigger pipeline handle Enter
               if (menu) return;
 
-              // Try list continuation when composer is in plain/claimed phase without atomic chips
+              // Try list continuation when composer is in plain/claimed phase (chips map 1:1 to \uFFFC)
               if (state && (state.phase === 'plain' || state.phase === 'claimed') && act) {
                 const live = detectTextOf(editable);
-                if (!live.includes('\uFFFC') && (!state.occurrences || state.occurrences.length === 0)) {
-                  const span = act.captureInsertion();
-                  if (span) {
-                    const edits = planEnter(live, span.start, span.end);
-                    if (edits && applyEdits(edits)) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      return;
-                    }
+                const span = act.captureInsertion();
+                if (span) {
+                  const edits = planEnter(live, span.start, span.end);
+                  if (edits && applyEdits(edits)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
                   }
                 }
               }
@@ -578,7 +576,6 @@
             if (!state || (state.phase !== 'plain' && state.phase !== 'claimed') || !act) return;
 
             const live = detectTextOf(editable);
-            if (live.includes('\uFFFC') || (state.occurrences && state.occurrences.length > 0)) return;
 
             // 3. Tab / Shift+Tab -> Indent / Outdent list
             if (e.key === 'Tab' && !isAccelerated(e) && !e.altKey) {
