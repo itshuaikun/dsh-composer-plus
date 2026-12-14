@@ -525,7 +525,7 @@
                 e.stopPropagation();
                 return;
               }
-              const draftText = state ? state.draft : detectTextOf(editable);
+              const draftText = detectTextOf(editable);
               if (!draftText || draftText.trim() === '') {
                 // Empty draft: let host handle native accelerated queue flush
                 return;
