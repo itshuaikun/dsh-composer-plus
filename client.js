@@ -209,17 +209,10 @@
     if (!parsed) return null;
 
     const lineStart = starts[lineIdx];
-    const lineEnd = lineStart + line.length;
     const prefixEnd = lineStart + parsed.prefixLen;
 
     // Caret before marker: let plain newline happen
     if (lo < prefixEnd) return null;
-
-    // Empty list item -> exit list by clearing marker
-    if (parsed.content.trim() === '' && hi <= lineEnd) {
-      const primary = { start: lineStart, end: lineEnd, text: '' };
-      return withTrailingRenumber(text, primary);
-    }
 
     // Continue list
     let nextPrefix;

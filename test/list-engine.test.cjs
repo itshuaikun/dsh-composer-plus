@@ -56,15 +56,20 @@ test('Enter in middle of ordered list inserts item and renumbers tail while park
   assert.equal(res.caret, '1. first\n2. '.length);
 });
 
-test('Enter on empty ordered item exits list and restarts tail', () => {
-  const src = '1. first\n2. \n3. third';
+test('Enter on empty ordered item allows empty item and continues list', () => {
+  const src = '1. ';
+  const res = applyPlan(src, planEnter(src, src.length, src.length));
+  assert.equal(res.text, '1. \n2. ');
+  assert.equal(res.caret, res.text.length);
+
+  const mid = '1. first\n2. \n3. third';
   const caretPos = '1. first\n2. '.length;
-  const res = applyPlan(src, planEnter(src, caretPos, caretPos));
-  assert.equal(res.text, '1. first\n\n1. third');
-  assert.equal(res.caret, '1. first\n'.length);
+  const resMid = applyPlan(mid, planEnter(mid, caretPos, caretPos));
+  assert.equal(resMid.text, '1. first\n2. \n3. \n4. third');
+  assert.equal(resMid.caret, '1. first\n2. \n3. '.length);
 });
 
-test('Enter continues bullet and task lists and exits empty ones', () => {
+test('Enter continues bullet and task lists including empty ones', () => {
   const b = '- alpha';
   assert.equal(applyPlan(b, planEnter(b, b.length, b.length)).text, '- alpha\n- ');
 
@@ -72,7 +77,7 @@ test('Enter continues bullet and task lists and exits empty ones', () => {
   assert.equal(applyPlan(t, planEnter(t, t.length, t.length)).text, '- [x] done\n- [ ] ');
 
   const emptyTask = '- [ ] ';
-  assert.equal(applyPlan(emptyTask, planEnter(emptyTask, emptyTask.length, emptyTask.length)).text, '');
+  assert.equal(applyPlan(emptyTask, planEnter(emptyTask, emptyTask.length, emptyTask.length)).text, '- [ ] \n- [ ] ');
 });
 
 test('Tab indents and renumbers sublist; Shift+Tab outdents and merges back', () => {
