@@ -9,7 +9,6 @@
 (function () {
   const INDENT_UNIT = '  ';
   const ORDERED_RE = /^([ \t]*)(\d+)([.)])([ \t]+)(.*)$/;
-  const TASK_RE = /^([ \t]*)([-*+])([ \t]+\[[ xX]\][ \t]+)(.*)$/;
   const BULLET_RE = /^([ \t]*)([-*+])([ \t]+)(.*)$/;
   const FENCE_OPEN_RE = /^ {0,3}(`{3,}|~{3,})/;
 
@@ -24,19 +23,6 @@
         num: Number(numStr),
         delim,
         space,
-        marker,
-        prefixLen: indent.length + marker.length,
-        content,
-      };
-    }
-    m = TASK_RE.exec(line);
-    if (m) {
-      const [, indent, bullet, rest, content] = m;
-      const marker = bullet + rest;
-      return {
-        kind: 'task',
-        indent,
-        bullet,
         marker,
         prefixLen: indent.length + marker.length,
         content,
@@ -215,14 +201,9 @@
     if (lo < prefixEnd) return null;
 
     // Continue list
-    let nextPrefix;
-    if (parsed.kind === 'ordered') {
-      nextPrefix = `${parsed.indent}${parsed.num + 1}${parsed.delim} `;
-    } else if (parsed.kind === 'task') {
-      nextPrefix = `${parsed.indent}${parsed.bullet} [ ] `;
-    } else {
-      nextPrefix = `${parsed.indent}${parsed.bullet} `;
-    }
+    const nextPrefix = parsed.kind === 'ordered'
+      ? `${parsed.indent}${parsed.num + 1}${parsed.delim} `
+      : `${parsed.indent}${parsed.bullet} `;
 
     const primary = { start: lo, end: hi, text: `\n${nextPrefix}` };
     return withTrailingRenumber(text, primary);
@@ -578,12 +559,12 @@
               return;
             }
 
-            // 2. Bare Enter / Shift+Enter -> List continuation or Newline
-            if (e.key === 'Enter' && !isAccelerated(e) && !e.altKey) {
+            // 2. Bare Enter -> List continuation or Newline (Shift+Enter stays native plain newline)
+            if (e.key === 'Enter' && !e.shiftKey && !isAccelerated(e) && !e.altKey) {
               if (menu) {
                 // If an option is highlighted, let host pick it; otherwise block bare Enter from submitting
                 const activeDesc = editable.getAttribute('aria-activedescendant');
-                if (!activeDesc && !e.shiftKey) {
+                if (!activeDesc) {
                   e.preventDefault();
                   e.stopPropagation();
                 }
@@ -607,14 +588,12 @@
               }
 
               // Plain newline: fail-closed on bare Enter so it never accidentally submits
-              if (!e.shiftKey) {
-                e.preventDefault();
-                e.stopPropagation();
-                const editor = getLexicalEditor(editable);
-                if (editor) {
-                  const brCmd = findLexicalCommand(editor, 'INSERT_LINE_BREAK_COMMAND');
-                  if (brCmd) editor.dispatchCommand(brCmd, false);
-                }
+              e.preventDefault();
+              e.stopPropagation();
+              const editor = getLexicalEditor(editable);
+              if (editor) {
+                const brCmd = findLexicalCommand(editor, 'INSERT_LINE_BREAK_COMMAND');
+                if (brCmd) editor.dispatchCommand(brCmd, false);
               }
               return;
             }

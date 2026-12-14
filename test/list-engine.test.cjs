@@ -69,15 +69,12 @@ test('Enter on empty ordered item allows empty item and continues list', () => {
   assert.equal(resMid.caret, '1. first\n2. \n3. '.length);
 });
 
-test('Enter continues bullet and task lists including empty ones', () => {
+test('Enter continues bullet lists including empty ones', () => {
   const b = '- alpha';
   assert.equal(applyPlan(b, planEnter(b, b.length, b.length)).text, '- alpha\n- ');
 
-  const t = '- [x] done';
-  assert.equal(applyPlan(t, planEnter(t, t.length, t.length)).text, '- [x] done\n- [ ] ');
-
-  const emptyTask = '- [ ] ';
-  assert.equal(applyPlan(emptyTask, planEnter(emptyTask, emptyTask.length, emptyTask.length)).text, '- [ ] \n- [ ] ');
+  const emptyBullet = '- ';
+  assert.equal(applyPlan(emptyBullet, planEnter(emptyBullet, emptyBullet.length, emptyBullet.length)).text, '- \n- ');
 });
 
 test('Tab indents and renumbers sublist; Shift+Tab outdents and merges back', () => {
