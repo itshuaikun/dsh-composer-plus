@@ -1,11 +1,11 @@
 {
   "name": "dsh-composer-plus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Enter for newline, Ctrl/Cmd+Enter to send, and smooth Typora-like Markdown list editing for the DSH Web composer.",
   "engines": {
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.2"
   },
   "exports": {
     ".": "./index.js",
